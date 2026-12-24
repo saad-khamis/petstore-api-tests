@@ -1,0 +1,11 @@
+services:
+  petstore:
+    # Pinned, so the tests always run against the same API version (1.0.29).
+    image: swaggerapi/petstore3@sha256:97e5aa178dd4d160af9e31a900a685a943cd715cab7ba6ca6377fe976e95d1cf
+    ports:
+      - "8080:8080"
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://localhost:8080/api/v3/openapi.json"]
+      interval: 3s
+      timeout: 5s
+      retries: 20

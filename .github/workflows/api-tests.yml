@@ -1,0 +1,41 @@
+name: API tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  api-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Start the Petstore API
+        run: npm run server:start
+
+      - name: Regression tests (must all pass)
+        run: npm test
+
+      - name: Known issues (expected to fail, do not block the build)
+        if: always()
+        run: npm run test:known-issues
+
+      - name: Save the HTML reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: newman-reports
+          path: reports/
